@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DIP Project{% endblock %}</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="../static/base-styles.css">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <!-- Header / Navbar -->
+    <div class="loader" style="display: none;"></div>
+    <div class="loader-overlay" style="display: none;">
+        <div class="loader" aria-hidden="false" aria-label="Loading"></div>
+    </div>
+    
+    <div class="full-width-header">
+        <section id="header" class="container">
+            <a href="/" class = "logo-a"><img src="../static/images/Logo.svg" class="logo" alt="" width="70px" height="70px"></a>
+            <h1>Digital Image Processing</h1>
+            <div>
+                <ul id="navbar">
+                    <li><a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Home</a></li>
+                    <li><a href="/documentation" class="{% if request.url.path == '/documentation' %}active{% endif %}">Documentation</a></li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <!-- Main content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src = "../static/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

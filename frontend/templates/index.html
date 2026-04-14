@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="../static/index-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+    <div id = "go-back" class = "container">
+        <a href="/" id="go-back-btn"><i class="fa-solid fa-chevron-left"></i> Back</a>
+    </div>
+    
+
+    <div id="main-container" class="container">
+        <!-- LEFT SECTION: Image History Thumbnails -->
+        <section id="history">
+            <div class="history-container"></div>
+        </section>
+
+        <!-- CENTER SECTION: Main Image Display & Upload -->
+        <section id="image">
+            <div id="upload-image">
+                <div id="upload-box">
+                    <h2>Upload Image</h2>
+                    <img src="../static/images/Upload.svg" class="logo" alt="Upload" width="70px" height="70px">
+                    <p>Click to select an image</p>
+                    <input type="file" id="file-input" accept="image/*">
+                </div>
+            </div>
+            <div id="image-display-area" style="display: none;">
+                <img id="display-image" src="" alt="Processed Image">
+                <div id="image-controls">
+                    <button id="download-btn" download>Download</button>
+                    <button id="undo-btn">Undo</button>
+                    <button id="clear-ops-btn">Clear All</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT SECTION: Operations -->
+        <section id="operations">
+            <div class="operations-panel">
+                <h2>Operations</h2>
+                
+                <!-- Conversions -->
+                <div class="op-group">
+                    <h3>Conversions</h3>
+                    <button id = "rgb-btn" class="opBtn" data-op='{"name":"rgb","params":{}}'>RGB</button>
+                    <button id = "grayscale-btn" class="opBtn" data-op='{"name":"grayscale","params":{}}'>Grayscale</button>
+                    <button id = "binary-btn" class="opBtn" data-op='{"name":"binary","params":{"thresh":128}}'>Binary</button>
+                </div>
+
+                <!-- Enhancement -->
+                <div class="op-group">
+                    <h3>Enhancement</h3>
+                    <button id = "negate-btn" class="opBtn" data-op='{"name":"negate","params":{}}'>Negate</button>
+                    
+                    <div class="op-control">
+                        <p>Log Transform</p>
+                        <div class = "label-input">
+                            <label id = "log-lbl">C</label>
+                            <input type="number" id="logC" value="1.0" step="0.1" min="0.1">
+                        </div>
+                        
+                        <button id="logBtn" class="opBtn">Apply Log</button>
+                    </div>
+
+                    <div class="op-control">
+                        <p>Power Law</p>
+                        <div class = "label-input">
+                            <label id = "power-lbl">Gamma</label>
+                            <input type="number" id="powerGamma" placeholder="Gamma" value="1.0" step="0.1" min="0.1">
+                        </div>
+                        <div class = "label-input">
+                            <label id = "power-c-lbl">C</label>
+                            <input type="number" id="powerC" placeholder="C" value="1.0" step="0.1" min="0.1">
+                        </div>
+                        
+                        <button id="powerBtn" class="opBtn">Apply Power</button>
+                    </div>
+                </div>
+
+                <!-- Resizing -->
+                <div class="op-group">
+                    <h3>Resize</h3>
+                    <div class="op-control">
+                        <div class = "label-input">
+                            <label id = "resizeW-lbl">Width (px)</label>
+                            <input type="number" id="resizeW" placeholder="Width (px)" min="1">
+                        </div>
+                        <div class = "label-input">
+                            <label id = "resizeH-lbl">Height (px)</label>
+                            <input type="number" id="resizeH" placeholder="Height (px)" min="1">
+                        </div>
+                        
+                        <select id="interp">
+                            <option value="INTER_NEAREST">Nearest</option>
+                            <option value="INTER_LINEAR" selected>Linear</option>
+                            <option value="INTER_AREA">Area</option>
+                            <option value="INTER_CUBIC">Cubic</option>
+                        </select>
+                        <button id="resizeBtn" class="opBtn">Resize</button>
+                    </div>
+                </div>
+
+                <!-- Quantization & Dithering -->
+                <div class="op-group">
+                    <h3>Quantization & Dithering</h3>
+                    <div class="op-control">
+                        <p>Quantize</p>
+                        <div class = "label-input">
+                            <label id = "quantize-lbl">Levels</label>
+                            <input type="number" id="quantizeLevels" value="4" min="2" max="256">
+                        </div>
+
+                        <button id="quantizeBtn" class="opBtn">Quantize</button>
+                    </div>
+
+                    <div class="op-control">
+                        <p>Dither</p>
+                        <div class = "label-input">
+                            <label id = "dither-lbl">Levels</label>
+                            <input type="number" id="ditherLevels" value="2" min="2" max="256">
+                        </div>
+
+                        <button id="ditherBtn" class="opBtn">Dither</button>
+                    </div>
+
+                    <button class="opBtn" data-op='{"name":"remove_dither","params":{}}'>Remove Dither</button>
+                </div>
+
+                <!-- Noise Reduction -->
+                <div class="op-group">
+                    <h3>Blur & Noise Reduction</h3>
+                    <div class="op-control">
+                        <p>Mean Blur</p>
+                        <div class = "label-input">
+                            <label id = "mean-blur-lbl">Kernel Size</label>
+                            <input type="number" id="meanKsize" value="3" min="1" step="2">
+                        </div>
+
+                        <button id="meanBlurBtn" class="opBtn">Mean Blur</button>
+                    </div>
+
+                    <div class="op-control">
+                        <p>Gaussian Blur</p>
+                        <div class = "label-input">
+                            <label id = "gaussian-blur-lbl">Kernel Size</label>
+                            <input type="number" id="gaussKsize" value="3" min="1" step="2" placeholder="Kernel Size">
+                        </div>
+
+                        <div class = "label-input">
+                            <label id = "gaussian-blur-lbl">Sigma</label>
+                            <input type="number" id="gaussSigma" value="0" min="0" step="0.1" placeholder="Sigma">
+                        </div>
+                        
+                        <button id="gaussBlurBtn" class="opBtn">Gaussian Blur</button>
+                    </div>
+                </div>
+
+                <!-- Edge Detection -->
+                <div class="op-group">
+                    <h3>Edge Detection</h3>
+                    <div class="op-control">
+                        <p>Sobel Filter</p>
+                        <div class = "label-input">
+                            <label id = "sobelKsize-lbl">Kernel Size</label>
+                            <input type="number" id="sobelKsize" value="3" min="1" step="2">
+                        </div>
+
+                        <button id="sobelBtn" class="opBtn">Sobel</button>
+                    </div>
+
+                    <div class="op-control">
+                        <p>Laplacian Filter</p>
+                        <div class = "label-input">
+                            <label id = "laplacianKsize-lbl">Kernel Size</label>
+                            <input type="number" id="laplacianKsize" value="3" min="1" step="2">
+                        </div>
+
+                        <button id="laplacianBtn" class="opBtn">Laplacian</button>
+                    </div>
+
+                    <div class="op-control">
+                        <p>High Pass Filter</p>
+                        <div class = "label-input">
+                            <label id = "highpassKsize-lbl">Kernel Size</label>
+                            <input type="number" id="highpassKsize" value="3" min="1" step="2">
+                        </div>
+
+                        <button id="highpassBtn" class="opBtn">High Pass</button>
+                    </div>
+                </div>
+
+                <!-- Morphological Operations -->
+                <div class="op-group">
+                    <h3>Morphological Ops</h3>
+                    <div class="op-control">
+                        <select id="morphOp">
+                            <option value="erode">Erode</option>
+                            <option value="dilate">Dilate</option>
+                            <option value="open">Open</option>
+                            <option value="close">Close</option>
+                            <option value="gradient">Gradient</option>
+                        </select>
+
+                        <div class = "label-input">
+                            <label id = "morphKsize-lbl">Kernel Size</label>
+                            <input type="number" id="morphKsize" value="3" min="1" step="2" placeholder="Kernel Size">
+                        </div>
+
+                        <div class = "label-input">
+                            <label id = "morphIterations-lbl">Iterations</label>
+                            <input type="number" id="morphIterations" value="1" min="1" placeholder="Iterations">
+                        </div>
+
+                        <button id="morphBtn" class="opBtn">Apply Morph</button>
+                    </div>
+
+                    <button class="opBtn" data-op='{"name":"fill_holes","params":{}}'>Fill Holes</button>
+                    <button class="opBtn" data-op='{"name":"bbox","params":{}}'>Bounding Boxes</button>
+                </div>
+
+                <!-- Segmentation & Detection -->
+                <div class="op-group">
+                    <h3>Segmentation & Detection</h3>
+                    <div class="op-control">
+                        <p>K-Means</p>
+                        <div class = "label-input">
+                            <label id = "segmentK-lbl">Clusters</label>
+                            <input type="number" id="segmentK" value="3" min="2" max="10">
+                        </div>
+                        
+                        <button id="segmentBtn" class="opBtn">Segment</button>
+                    </div>
+
+                    <button class="opBtn" data-op='{"name":"face_detect","params":{}}'>Face Detection</button>
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="../static/app.js"></script>
+{% endblock %}
